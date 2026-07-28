@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pakistan Agricultural Data 2000 | Gallup Pakistan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+
+:root{
+  --bg:#F5F7F6; --card:#FFFFFF; --surface:#FFFFFF; --surface2:#EEF2EF; --border:#DDE5DF;
+  --primary:#1F4D3A; --secondary:#3D8060;
+  --text:#17211B; --muted:#66736A; --text-dim:#66736A; --text-faint:#8a9690;
+  --accent:#1F4D3A; --accent-rgb:31,77,58;
+  --accent2:#3D8060; --accent3:#2f6e52; --accent4:#7fa98c; --accent5:#26593f; --accent6:#4d9370;
+  --shadow:0 1px 3px rgba(23,33,27,.05),0 1px 2px rgba(23,33,27,.03);
+  --shadow-lg:0 16px 40px rgba(23,33,27,.10);
+  --radius:14px;
+}
+[data-theme="dark"]{
+  --bg:#0D1511; --card:#17221C; --surface:#17221C; --surface2:#1D2B23; --border:#304238;
+  --primary:#78C99A; --secondary:#92D8AD;
+  --text:#F1F5F2; --muted:#AAB8AF; --text-dim:#AAB8AF; --text-faint:#8FA196;
+  --accent:#78C99A; --accent-rgb:120,201,154;
+  --accent2:#92D8AD; --accent3:#6FBE95; --accent4:#A8CBB4; --accent5:#63AE86; --accent6:#8ED2AC;
+  --shadow:0 1px 3px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.45);
+  --radius:14px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:'IBM Plex Sans',-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  cursor:auto;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--text-faint);}
+
+/* ===== Header ===== */
+header.topbar{
+  position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; gap:16px;
+  padding:12px 22px; background:var(--surface);
+  border-bottom:1px solid var(--border); box-shadow:var(--shadow);
+}
+.logo-badge{
+  background:#fff; border-radius:10px; padding:4px 10px; display:flex; align-items:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.15); flex-shrink:0;
+}
+.logo-badge img{height:38px; display:block;}
+.title-block{display:flex; flex-direction:column; gap:2px; margin-right:auto;}
+.title-block h1{font-size:17px; margin:0; font-weight:700; letter-spacing:-.2px;}
+.title-block .meta-pills{display:flex; gap:6px; flex-wrap:wrap;}
+.pill{
+  font-size:11px; padding:2px 9px; border-radius:20px; background:var(--surface2);
+  color:var(--text-dim); font-family:'IBM Plex Mono',monospace; border:1px solid var(--border);
+}
+.pill.hi{background:rgba(var(--accent-rgb),.12); color:var(--accent); border-color:rgba(var(--accent-rgb),.3);}
+.app-shell{display:block; min-height:calc(100vh - 63px); position:relative; z-index:1;}
+main.content{width:100%; max-width:1180px; margin:0 auto; padding:20px 26px 60px; position:relative; z-index:1;}
+
+/* ===== Tabs ===== */
+nav.tabnav{
+  display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; margin-bottom:18px;
+  border-bottom:1px solid var(--border); scrollbar-width:thin;
+}
+nav.tabnav button{
+  flex-shrink:0; padding:9px 16px; border-radius:10px 10px 0 0; border:none; background:transparent;
+  color:var(--text-dim); font-size:13.5px; font-weight:500; cursor:pointer; font-family:inherit;
+  display:flex; align-items:center; gap:6px; transition:.2s; border-bottom:2px solid transparent;
+}
+nav.tabnav button:hover{color:var(--text); background:var(--surface2);}
+nav.tabnav button.active{color:var(--accent); border-bottom:2px solid var(--accent); background:rgba(var(--accent-rgb),.08);}
+
+.tab-panel{display:none; animation:fadein .4s ease;}
+.tab-panel.active{display:block;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+/* ===== KPI Cards ===== */
+.kpi-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:20px;}
+.kpi-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px 18px; box-shadow:var(--shadow); transition:.25s; position:relative; overflow:hidden;
+}
+.kpi-card:hover{transform:translateY(-3px); box-shadow:var(--shadow-lg); border-color:rgba(var(--accent-rgb),.4);}
+.kpi-card .emoji{font-size:22px; margin-bottom:8px; display:block;}
+.kpi-card .kpi-label{font-size:12px; color:var(--text-dim); margin-bottom:4px; font-weight:500;}
+.kpi-card .kpi-value{font-size:24px; font-weight:800; font-family:'IBM Plex Mono',monospace; letter-spacing:-.5px;}
+.kpi-card .kpi-sub{font-size:11px; color:var(--text-faint); margin-top:4px;}
+
+/* ===== Findings box ===== */
+.findings-box{
+  background:linear-gradient(135deg,rgba(var(--accent-rgb),.07),rgba(124,58,237,.05));
+  border:1px solid rgba(var(--accent-rgb),.25); border-radius:var(--radius); padding:18px 20px; margin-bottom:22px;
+}
+.findings-box h4{margin:0 0 12px; font-size:14px; display:flex; align-items:center; gap:8px;}
+.findings-box ul{margin:0; padding-left:0; list-style:none; display:grid; gap:9px;}
+.findings-box li{
+  font-size:13.2px; color:var(--text-dim); line-height:1.5; padding-left:24px; position:relative;
+}
+.findings-box li::before{content:"▸"; position:absolute; left:2px; color:var(--accent); font-weight:700;}
+.findings-box li b{color:var(--text); font-weight:600;}
+
+/* ===== Charts grid ===== */
+.section-label{font-size:13px; font-weight:700; color:var(--text-dim); margin:26px 0 12px; text-transform:uppercase; letter-spacing:.05em; display:flex; align-items:center; gap:8px;}
+.charts-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; max-width:1140px; margin:0 auto;}
+@media (max-width: 760px){ .charts-grid{ grid-template-columns:1fr; } }
+
+/* ===== Per-tab filter bar ===== */
+.tab-filter-bar{
+  display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap;
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:14px 18px; margin-bottom:20px; box-shadow:var(--shadow);
+}
+.tab-filter-bar .tf-group{display:flex; flex-direction:column; gap:5px;}
+.tab-filter-bar label{font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em;}
+.tab-filter-bar input[type="text"]{
+  padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg);
+  color:var(--text); font-size:13px; font-family:inherit; width:200px;
+}
+.tab-filter-bar select{
+  padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg);
+  color:var(--text); font-size:13px; font-family:inherit; cursor:pointer; min-width:130px;
+}
+.tab-filter-bar input[type="text"]:focus, .tab-filter-bar select:focus{
+  outline:2px solid rgba(31,77,58,.25); border-color:var(--primary);
+}
+.tab-filter-bar .tf-reset{
+  padding:8px 14px; border-radius:8px; border:1px dashed var(--border); background:transparent;
+  color:var(--muted); cursor:pointer; font-size:12.5px; font-family:inherit; align-self:flex-end;
+}
+.tab-filter-bar .tf-reset:hover{border-color:var(--primary); color:var(--primary);}
+.tab-filter-bar .tf-count{font-size:11.5px; color:var(--muted); align-self:flex-end; margin-left:auto; white-space:nowrap;}
+.chart-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px 16px 10px; box-shadow:var(--shadow); transition:.25s; cursor:pointer;
+  position:relative; overflow:hidden;
+}
+.chart-card:hover{box-shadow:var(--shadow-lg); transform:translateY(-2px); border-color:rgba(var(--accent-rgb),.35);}
+.chart-card .chart-title{font-size:13px; font-weight:600; margin-bottom:2px; display:flex; align-items:center; gap:7px;}
+.chart-card .chart-sub{font-size:11px; color:var(--text-faint); margin-bottom:10px;}
+.chart-card .chart-wrap{position:relative; height:270px;}
+.chart-card .click-hint{font-size:10px; color:var(--text-faint); text-align:right; margin-top:6px; opacity:.7;}
+
+/* ===== Modal ===== */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(5,8,14,.55); backdrop-filter:blur(3px);
+  display:none; align-items:center; justify-content:center; z-index:1000; padding:20px;
+}
+.modal-overlay.open{display:flex; animation:fadein .25s ease;}
+.modal-box{
+  background:var(--surface); border-radius:16px; padding:24px 26px; max-width:520px; width:100%;
+  box-shadow:var(--shadow-lg); border:1px solid var(--border); max-height:85vh; overflow-y:auto;
+}
+.modal-box h3{margin:0 0 4px; font-size:17px; display:flex; align-items:center; gap:8px;}
+.modal-box .modal-sub{font-size:12px; color:var(--text-faint); margin-bottom:16px;}
+.modal-stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;}
+.modal-stat{background:var(--surface2); border-radius:10px; padding:12px;}
+.modal-stat .l{font-size:11px; color:var(--text-dim);}
+.modal-stat .v{font-size:18px; font-weight:700; font-family:'IBM Plex Mono',monospace; margin-top:2px;}
+.modal-bar-bg{height:8px; border-radius:6px; background:var(--surface2); overflow:hidden; margin-top:6px;}
+.modal-bar-fill{height:100%; border-radius:6px; background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.modal-close{
+  position:absolute; top:18px; right:18px; background:var(--surface2); border:1px solid var(--border);
+  width:30px; height:30px; border-radius:50%; cursor:pointer; color:var(--text); font-size:15px;
+}
+.modal-box{position:relative;}
+
+/* ===== chips (dimension toggles inside modal) ===== */
+.chip-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;}
+.chip{padding:5px 12px; border-radius:20px; background:var(--surface2); border:1px solid var(--border); font-size:11.5px; color:var(--text-dim); cursor:pointer;}
+.chip.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+
+footer.dash-footer{
+  text-align:center; font-size:11.5px; color:var(--text-faint); padding:30px 20px 10px;
+}
+
+@media (max-width: 900px){
+  main.content{padding:16px;}
+  .title-block h1{font-size:14px;}
+}
+/* ===================================================================
+   ANIMATED BACKGROUND SYSTEM
+   =================================================================== */
+.bg-layer{
+  position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+}
+.bg-grid{
+  position:absolute; inset:-20% -20% -20% -20%;
+  background-image:
+    linear-gradient(rgba(31,77,58,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31,77,58,.055) 1px, transparent 1px);
+  background-size:52px 52px;
+  transform:perspective(600px) rotateX(58deg) translateY(0) translateZ(0);
+  transform-origin:center top;
+  animation:gridDrift 22s linear infinite;
+  will-change:transform;
+}
+@keyframes gridDrift{
+  0%{ background-position:0 0; }
+  100%{ background-position:0 520px; }
+}
+.bg-orb{
+  position:absolute; border-radius:50%; filter:blur(60px); will-change:transform;
+}
+.bg-orb.o1{
+  width:520px; height:520px; left:-120px; top:8%;
+  background:radial-gradient(circle at 40% 40%, rgba(61,128,96,.30), rgba(61,128,96,0) 70%);
+  animation:orbFloat1 26s ease-in-out infinite;
+}
+.bg-orb.o2{
+  width:460px; height:460px; right:-140px; top:32%;
+  background:radial-gradient(circle at 60% 40%, rgba(31,77,58,.24), rgba(31,77,58,0) 70%);
+  animation:orbFloat2 32s ease-in-out infinite;
+}
+.bg-orb.o3{
+  width:380px; height:380px; left:30%; bottom:-160px;
+  background:radial-gradient(circle at 50% 50%, rgba(127,169,140,.28), rgba(127,169,140,0) 70%);
+  animation:orbFloat3 30s ease-in-out infinite;
+}
+@keyframes orbFloat1{
+  0%,100%{ transform:translate(0,0); }
+  50%{ transform:translate(90px,60px); }
+}
+@keyframes orbFloat2{
+  0%,100%{ transform:translate(0,0); }
+  50%{ transform:translate(-80px,-50px); }
+}
+@keyframes orbFloat3{
+  0%,100%{ transform:translate(0,0); }
+  50%{ transform:translate(20px,-90px); }
+}
+.bg-particles{ position:absolute; inset:0; }
+.bg-particle{
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle, rgba(31,77,58,.35) 0%, rgba(31,77,58,0) 70%);
+  opacity:.5; animation:particleFloat linear infinite;
+}
+@keyframes particleFloat{
+  0%{ transform:translate(0,0); opacity:.15; }
+  50%{ opacity:.45; }
+  100%{ transform:translate(var(--px,20px), var(--py,-140px)); opacity:.05; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .bg-grid, .bg-orb, .bg-particle{ animation:none !important; }
+}
+@media (max-width:900px){
+  .bg-grid{ opacity:.5; }
+  .bg-orb{ filter:blur(40px); opacity:.6; }
+}
+
+/* ===================================================================
+   CURSOR SYSTEM (desktop / fine-pointer only)
+   =================================================================== */
+.cursor-dot, .cursor-ring, .cursor-glow{
+  position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%); will-change:transform;
+}
+.cursor-dot{
+  width:7px; height:7px; border-radius:50%; background:var(--primary);
+  transition:opacity .2s ease;
+}
+.cursor-ring{
+  width:34px; height:34px; border-radius:50%;
+  border:1.5px solid rgba(31,77,58,.45);
+  transition:width .25s ease, height .25s ease, border-color .25s ease, background .25s ease, opacity .2s ease;
+}
+.cursor-ring.hovering{
+  width:58px; height:58px;
+  border-color:rgba(31,77,58,.75);
+  background:rgba(61,128,96,.08);
+}
+.cursor-glow{
+  width:220px; height:220px; border-radius:50%;
+  background:radial-gradient(circle, rgba(61,128,96,.14) 0%, rgba(61,128,96,0) 72%);
+  filter:blur(2px); opacity:.9;
+}
+body.no-custom-cursor .cursor-dot,
+body.no-custom-cursor .cursor-ring,
+body.no-custom-cursor .cursor-glow{ display:none; }
+
+/* ===================================================================
+   CURSOR-FOLLOWING CARD LIGHTING
+   =================================================================== */
+.kpi-card, .chart-card{
+  --mouse-x:50%; --mouse-y:50%;
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.kpi-card::before, .chart-card::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  opacity:0; transition:opacity .35s ease;
+  background:radial-gradient(circle 220px at var(--mouse-x) var(--mouse-y), rgba(61,128,96,.14), transparent 70%);
+  z-index:0;
+}
+.kpi-card:hover::before, .chart-card:hover::before{ opacity:1; }
+.kpi-card > *, .chart-card > *{ position:relative; z-index:1; }
+
+</style>
+</head>
+<body>
+<div class="bg-layer">
+  <div class="bg-grid"></div>
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-orb o3"></div>
+  <div class="bg-particles" id="bg-particles"></div>
+</div>
+<div class="cursor-glow" id="cursor-glow"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+<div class="cursor-dot" id="cursor-dot"></div>
+
+<header class="topbar">
+  <div class="logo-badge"><img src="data:image/png;base64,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" alt="Gallup Pakistan logo"></div>
+  <div class="title-block">
+    <h1>Pakistan Agricultural Data</h1>
+    <div class="meta-pills">
+      <span class="pill hi">📅 Census Year 2000</span>
+      <span class="pill">🚜 6,620,224 Holdings</span>
+      <span class="pill">🗺️ 20.4M Hectares</span>
+    </div>
+  </div>
+</header>
+
+<div class="app-shell">
+  <main class="content">
+    <nav class="tabnav" id="tabnav"></nav>
+    <div id="panels-root"></div>
+  </main>
+</div>
+
+<footer class="dash-footer">
+  📊 Pakistan Agricultural Census 2000 · Data digitized &amp; visualized by Gallup Pakistan · Affiliated with Gallup International · Pakistan's Foremost Social Research Lab
+</footer>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close">✕</button>
+    <h3 id="modal-title">—</h3>
+    <div class="modal-sub" id="modal-sub">—</div>
+    <div class="modal-stats" id="modal-stats"></div>
+  </div>
+</div>
+
+<script>
+
+const DATA = {"holdings_by_size": {"labels": ["Government holdings", "Under 0.5 ha", "0.5 and under 1 ha", "1 and under 2 ha", "2 and under 3 ha", "3 and under 5 ha", "5 and under 10 ha", "10 and under 20 ha", "20 and under 40 ha", "40 and under 60 ha", "60 ha and over"], "holdings": [170, 1290098, 1099330, 1425370, 966411, 890755, 580200, 260791, 77773, 15277, 14054], "area": [30772, 362544, 821245, 1981277, 2256772, 3442507, 3891228, 3324310, 1955330, 689070, 1682491]}, "totals": {"holdings": 6620224, "area": 20437554}, "fragmentation": {"total": 6620054, "labels": ["1 parcel", "2 - 3 parcels", "4 - 5 parcels", "6 - 9 parcels", "10 parcels and more"], "values": [4018447, 1801251, 429224, 241498, 129642]}, "tenure_type": {"total_holdings": 6620054, "total_area": 20406782, "labels": ["Under one form of tenure", "Owned", "Rented", "Under more than one form of t."], "holdings": [6061066, 5134504, 926562, 558991], "area": [17443336, 14961275, 2482061, 2963441]}, "tenure_land": {"total": 20406782, "owned": 16255900, "rented": 4150882}, "demographics": {"labels": ["Total", "Male", "Male under 10", "Male 10+", "Female", "Female under 10", "Female 10+"], "all_households": [129421200, 67251300, 24198100, 43053200, 62169900, 22747500, 39422400], "ag_households": [16002900, 8320700, 3372400, 4948300, 7682200, 3131300, 4550900]}, "workers": {"labels": ["Male", "Female"], "full_time": [11871489, 4689662], "part_time": [2796472, 2965410]}, "hired_workers": {"households": 295974, "workers": 660180}, "land_use": {"total_holdings": 6620224, "total_area": 20437554, "labels": ["Arable land", "Land under temporary crops", "Land temporarily fallow", "Wood or forest land", "All other land", "Unused and potentially productive", "Unproductive"], "holdings": [6331949, 6250305, 364464, 169293, 0, 759609, 665701], "area": [16498489, 15458894, 1039595, 258118, 3680943, 2878520, 802423]}, "temp_crops": {"labels": ["Wheat", "Rice", "Maize", "Cotton"], "holdings": [5329625, 1612914, 1135345, 1626779], "area": [9473772, 2919551, 874429, 3202126]}, "perm_crops": {"labels": ["Almonds", "Apples", "Apricots", "Bananas", "Cheeku", "Cherries", "Dates", "Grapes", "Guavas", "Kino/Fruiter", "Lemons", "Loqat", "Mangoes", "Mulberries", "Oranges", "Papayas", "Peaches", "Pears", "Persimmons", "Plums", "Pomegranates", "Sweet lemons", "Walnuts"], "holdings": [22385, 200292, 167929, 29346, 3141, 6796, 165306, 61147, 122982, 95718, 86416, 22008, 311318, 190544, 84038, 2543, 72504, 87863, 27048, 125597, 48183, 56361, 200964], "trees": [1275642, 12509826, 2708769, 11706469, 225682, 322716, 6826415, 257029, 4321354, 14255697, 496737, 619460, 8689998, 909050, 3786395, 96393, 1492468, 502000, 655481, 2326153, 1058972, 577869, 1296575]}, "livestock": {"Cattle": {"total_holdings": 4895702, "total_head": 17304250, "sub": [{"label": "under 3 years of age", "holdings": 3569066, "head": 5884672}, {"label": "3 years of age and over", "holdings": 0, "head": 11419578}, {"label": "Male", "holdings": 1554238, "head": 2761275}, {"label": "Female", "holdings": 4240998, "head": 8658319}]}, "Buffaloes": {"total_holdings": 5312649, "total_head": 18643966, "sub": [{"label": "under 3 years of age", "holdings": 4149867, "head": 7039034}, {"label": "3 years of age and over", "holdings": 0, "head": 11604932}, {"label": "Male", "holdings": 562195, "head": 920094}, {"label": "Female", "holdings": 4943482, "head": 10684833}]}, "Sheep": {"total_holdings": 1177360, "total_head": 13130751, "sub": [{"label": "under 1 year of age", "holdings": 785022, "head": 3711005}, {"label": "1 year of age and over", "holdings": 0, "head": 9419746}, {"label": "Male", "holdings": 515911, "head": 1835724}, {"label": "Female", "holdings": 994141, "head": 7584018}]}, "Goats": {"total_holdings": 5302787, "total_head": 34759109, "sub": [{"label": "under 1 year of age", "holdings": 3902919, "head": 11055803}, {"label": "1 year of age and over", "holdings": 0, "head": 23703306}, {"label": "Male", "holdings": 1705776, "head": 4571482}, {"label": "Female", "holdings": 4909359, "head": 19131830}]}, "Camels": {"total_holdings": 297376, "total_head": 613691, "sub": [{"label": "under 3 years of age", "holdings": 120795, "head": 196312}, {"label": "3 years of age and over", "holdings": 266438, "head": 417379}]}, "Horses": {"total_holdings": 205383, "total_head": 274595, "sub": [{"label": "under 3 years of age", "holdings": 53183, "head": 67750}, {"label": "3 years of age and over", "holdings": 171530, "head": 206845}]}, "Mules": {"total_holdings": 55088, "total_head": 91127, "sub": [{"label": "under 3 years of age", "holdings": 14635, "head": 21440}, {"label": "3 years and over", "holdings": 46540, "head": 69687}]}, "Asses": {"total_holdings": 2222428, "total_head": 2977534, "sub": [{"label": "under 3 years of age", "holdings": 629119, "head": 737601}, {"label": "3 years of age and over", "holdings": 1839824, "head": 2239933}]}}}
+;
+
+const PALETTE = ['#2563eb','#7c3aed','#059669','#d97706','#dc2626','#0891b2','#db2777','#65a30d','#9333ea','#0d9488','#ea580c','#4f46e5'];
+function alpha(hex,a){
+  const h = hex.replace('#','');
+  const r = parseInt(h.substring(0,2),16), g = parseInt(h.substring(2,4),16), b = parseInt(h.substring(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function fmtNum(n){
+  if(n===null||n===undefined) return '–';
+  if(Math.abs(n)>=1e9) return (n/1e9).toFixed(2)+'B';
+  if(Math.abs(n)>=1e6) return (n/1e6).toFixed(2)+'M';
+  if(Math.abs(n)>=1e3) return (n/1e3).toFixed(1)+'K';
+  return n.toLocaleString();
+}
+function fmtFull(n){ return n===null||n===undefined ? '–' : n.toLocaleString(); }
+function pct(part,total){ return total? ((part/total)*100).toFixed(1) : '0.0'; }
+
+/* ===================== TABS ===================== */
+const TABS = [
+  {id:'overview', emoji:'🏠', label:'Overview'},
+  {id:'holdings', emoji:'📏', label:'Holdings & Size'},
+  {id:'fragmentation', emoji:'🧩', label:'Fragmentation'},
+  {id:'tenure', emoji:'📜', label:'Tenure'},
+  {id:'demographics', emoji:'👨‍👩‍👧‍👦', label:'Households'},
+  {id:'workforce', emoji:'👷', label:'Workforce'},
+  {id:'landuse', emoji:'🌍', label:'Land Use'},
+  {id:'tempcrops', emoji:'🌱', label:'Temporary Crops'},
+  {id:'permcrops', emoji:'🍎', label:'Permanent Crops'},
+  {id:'livestock', emoji:'🐄', label:'Livestock'},
+];
+
+/* ===================== KPIs ===================== */
+function buildKPIs(){
+  const D = DATA;
+  const avgSize = (D.totals.area / D.totals.holdings).toFixed(2);
+  const totLivestockHead = Object.values(D.livestock).reduce((s,sp)=>s+sp.total_head,0);
+  const bigFour = D.livestock.Cattle.total_head + D.livestock.Buffaloes.total_head + D.livestock.Sheep.total_head + D.livestock.Goats.total_head;
+  const totWorkers = D.workers.full_time.reduce((a,b)=>a+b,0) + D.workers.part_time.reduce((a,b)=>a+b,0);
+  const totTreesPerm = D.perm_crops.trees.reduce((a,b)=>a+b,0);
+  const totalHouseholds = D.demographics.all_households[0];
+  const agHouseholds = D.demographics.ag_households[0];
+
+  return {
+    overview:[
+      {emoji:'🚜', label:'Total Holdings', value:fmtNum(D.totals.holdings), sub:fmtFull(D.totals.holdings)+' holdings'},
+      {emoji:'🗺️', label:'Total Area', value:fmtNum(D.totals.area)+' ha', sub:fmtFull(D.totals.area)+' hectares'},
+      {emoji:'📐', label:'Avg Holding Size', value:avgSize+' ha', sub:'per holding, nationally'},
+      {emoji:'🏘️', label:'Agricultural Households', value:fmtNum(agHouseholds), sub:pct(agHouseholds,totalHouseholds)+'% of all households'},
+      {emoji:'🐐', label:'Total Livestock Head', value:fmtNum(totLivestockHead), sub:'across 8 species'},
+      {emoji:'👷', label:'Ag. Workforce (10y+)', value:fmtNum(totWorkers), sub:'full + part time'},
+    ],
+    holdings:[
+      {emoji:'🚜', label:'Total Holdings', value:fmtNum(D.totals.holdings), sub:fmtFull(D.totals.holdings)},
+      {emoji:'🗺️', label:'Total Area', value:fmtNum(D.totals.area)+' ha', sub:fmtFull(D.totals.area)+' ha'},
+      {emoji:'🏛️', label:'Government Holdings', value:fmtFull(D.holdings_by_size.holdings[0]), sub:fmtFull(D.holdings_by_size.area[0])+' ha'},
+      {emoji:'🔎', label:'Under 2 ha (small)', value:fmtNum(D.holdings_by_size.holdings[1]+D.holdings_by_size.holdings[2]+D.holdings_by_size.holdings[3]), sub:pct(D.holdings_by_size.holdings[1]+D.holdings_by_size.holdings[2]+D.holdings_by_size.holdings[3], D.totals.holdings)+'% of holdings'},
+    ],
+    fragmentation:[
+      {emoji:'🧩', label:'Total Holdings (excl. Gov)', value:fmtNum(D.fragmentation.total), sub:fmtFull(D.fragmentation.total)},
+      {emoji:'1️⃣', label:'Single Parcel Holdings', value:fmtNum(D.fragmentation.values[0]), sub:pct(D.fragmentation.values[0], D.fragmentation.total)+'% of holdings'},
+      {emoji:'🔟', label:'10+ Parcels', value:fmtNum(D.fragmentation.values[4]), sub:pct(D.fragmentation.values[4], D.fragmentation.total)+'% of holdings'},
+      {emoji:'📊', label:'≤3 Parcels Combined', value:pct(D.fragmentation.values[0]+D.fragmentation.values[1], D.fragmentation.total)+'%', sub:'of all holdings'},
+    ],
+    tenure:[
+      {emoji:'📜', label:'Owned Holdings', value:fmtNum(D.tenure_type.holdings[1]), sub:pct(D.tenure_type.holdings[1], D.tenure_type.total_holdings)+'% of holdings'},
+      {emoji:'🤝', label:'Rented Holdings', value:fmtNum(D.tenure_type.holdings[2]), sub:pct(D.tenure_type.holdings[2], D.tenure_type.total_holdings)+'% of holdings'},
+      {emoji:'🗺️', label:'Area Owned', value:fmtNum(D.tenure_land.owned)+' ha', sub:pct(D.tenure_land.owned, D.tenure_land.total)+'% of area'},
+      {emoji:'📄', label:'Area Rented', value:fmtNum(D.tenure_land.rented)+' ha', sub:pct(D.tenure_land.rented, D.tenure_land.total)+'% of area'},
+    ],
+    demographics:[
+      {emoji:'👥', label:'Total Households', value:fmtNum(totalHouseholds), sub:fmtFull(totalHouseholds)},
+      {emoji:'🌾', label:'Agricultural Households', value:fmtNum(agHouseholds), sub:pct(agHouseholds,totalHouseholds)+'% of total'},
+      {emoji:'👨', label:'Male (all households)', value:fmtNum(D.demographics.all_households[1]), sub:pct(D.demographics.all_households[1],totalHouseholds)+'%'},
+      {emoji:'👩', label:'Female (all households)', value:fmtNum(D.demographics.all_households[4]), sub:pct(D.demographics.all_households[4],totalHouseholds)+'%'},
+    ],
+    workforce:[
+      {emoji:'⏱️', label:'Full-time Workers', value:fmtNum(D.workers.full_time.reduce((a,b)=>a+b,0)), sub:'age 10+ in agriculture'},
+      {emoji:'🕒', label:'Part-time Workers', value:fmtNum(D.workers.part_time.reduce((a,b)=>a+b,0)), sub:'age 10+ in agriculture'},
+      {emoji:'🧑‍🌾', label:'Hired-Worker Households', value:fmtFull(D.hired_workers.households), sub:'engage permanent hired labor'},
+      {emoji:'👷', label:'Hired Workers', value:fmtFull(D.hired_workers.workers), sub:(D.hired_workers.workers/D.hired_workers.households).toFixed(2)+' workers/household'},
+    ],
+    landuse:[
+      {emoji:'🌍', label:'Total Area', value:fmtNum(D.land_use.total_area)+' ha', sub:fmtFull(D.land_use.total_area)},
+      {emoji:'🌱', label:'Arable Land', value:pct(D.land_use.area[0], D.land_use.total_area)+'%', sub:fmtNum(D.land_use.area[0])+' ha'},
+      {emoji:'🌲', label:'Forest Land', value:pct(D.land_use.area[3], D.land_use.total_area)+'%', sub:fmtNum(D.land_use.area[3])+' ha'},
+      {emoji:'🏜️', label:'Unproductive Land', value:pct(D.land_use.area[6], D.land_use.total_area)+'%', sub:fmtNum(D.land_use.area[6])+' ha'},
+    ],
+    tempcrops:[
+      {emoji:'🌾', label:'Wheat Area', value:fmtNum(D.temp_crops.area[0])+' ha', sub:pct(D.temp_crops.area[0], D.temp_crops.area.reduce((a,b)=>a+b,0))+'% of these 4 crops'},
+      {emoji:'🌾', label:'Cotton Area', value:fmtNum(D.temp_crops.area[3])+' ha', sub:fmtFull(D.temp_crops.holdings[3])+' holdings'},
+      {emoji:'🍚', label:'Rice Area', value:fmtNum(D.temp_crops.area[1])+' ha', sub:fmtFull(D.temp_crops.holdings[1])+' holdings'},
+      {emoji:'🌽', label:'Maize Area', value:fmtNum(D.temp_crops.area[2])+' ha', sub:fmtFull(D.temp_crops.holdings[2])+' holdings'},
+    ],
+    permcrops:[
+      {emoji:'🥭', label:'Top Crop (Holdings)', value:'Mangoes', sub:fmtNum(Math.max(...D.perm_crops.holdings))+' holdings reporting'},
+      {emoji:'🍊', label:'Top Crop (Trees)', value:'Kino/Fruiter', sub:fmtNum(Math.max(...D.perm_crops.trees))+' trees'},
+      {emoji:'🌳', label:'Total Trees (all 23 crops)', value:fmtNum(totTreesPerm), sub:fmtFull(totTreesPerm)},
+      {emoji:'🍎', label:'Crop Varieties Tracked', value:D.perm_crops.labels.length, sub:'fruit & nut species'},
+    ],
+    livestock:[
+      {emoji:'🐐', label:'Total Head (8 species)', value:fmtNum(totLivestockHead), sub:fmtFull(totLivestockHead)},
+      {emoji:'🐄🐃🐑🐐', label:'"Big Four" Share', value:pct(bigFour,totLivestockHead)+'%', sub:'cattle+buffalo+sheep+goats'},
+      {emoji:'🐐', label:'Goats (largest species)', value:fmtNum(D.livestock.Goats.total_head), sub:fmtFull(D.livestock.Goats.total_holdings)+' holdings'},
+      {emoji:'🐫', label:'Camels', value:fmtFull(D.livestock.Camels.total_head), sub:fmtFull(D.livestock.Camels.total_holdings)+' holdings'},
+    ],
+  };
+}
+
+/* ===================== KEY FINDINGS ===================== */
+function buildFindings(){
+  const D = DATA;
+  return {
+    overview:[
+      `Pakistan recorded <b>${fmtFull(D.totals.holdings)} agricultural holdings</b> covering <b>${fmtFull(D.totals.area)} hectares</b> — an average of <b>${(D.totals.area/D.totals.holdings).toFixed(2)} ha</b> per holding.`,
+      `Arable land makes up <b>${pct(D.land_use.area[0],D.land_use.total_area)}%</b> of total area, of which <b>${pct(D.land_use.area[1],D.land_use.area[0])}%</b> is actively under temporary crops.`,
+      `<b>${pct(D.tenure_type.holdings[1],D.tenure_type.total_holdings)}%</b> of holdings are fully owner-operated, while only <b>${pct(D.tenure_type.holdings[2],D.tenure_type.total_holdings)}%</b> are entirely rented.`,
+      `Only <b>${pct(D.demographics.ag_households[0],D.demographics.all_households[0])}%</b> of Pakistan's households are classified as agricultural, yet they support a large share of the rural workforce.`,
+      `Goats lead the national herd with <b>${fmtNum(D.livestock.Goats.total_head)}</b> head, ahead of buffaloes (<b>${fmtNum(D.livestock.Buffaloes.total_head)}</b>) and cattle (<b>${fmtNum(D.livestock.Cattle.total_head)}</b>).`,
+      `Full-time agricultural workers (<b>${fmtNum(D.workers.full_time.reduce((a,b)=>a+b,0))}</b>) outnumber part-time workers nearly <b>3 to 1</b>.`,
+    ],
+    holdings:[
+      `Holdings under <b>2 ha</b> account for <b>${pct(D.holdings_by_size.holdings[1]+D.holdings_by_size.holdings[2]+D.holdings_by_size.holdings[3], D.totals.holdings)}%</b> of all holdings but only <b>${pct(D.holdings_by_size.area[1]+D.holdings_by_size.area[2]+D.holdings_by_size.area[3], D.totals.area)}%</b> of total area — a classic smallholder-dominated structure.`,
+      `The largest single size class by count is <b>"1 and under 2 ha"</b> with <b>${fmtFull(D.holdings_by_size.holdings[3])}</b> holdings.`,
+      `Holdings of <b>60 ha and over</b> number just <b>${fmtFull(D.holdings_by_size.holdings[10])}</b> (${pct(D.holdings_by_size.holdings[10],D.totals.holdings)}% of holdings) yet control <b>${fmtFull(D.holdings_by_size.area[10])} ha</b> (${pct(D.holdings_by_size.area[10],D.totals.area)}% of area) — a strong land-concentration signal.</b>`,
+      `Average plot size rises steadily across brackets, from a fraction of a hectare in the smallest class to over <b>100 ha</b> in the largest.`,
+      `Government holdings are a tiny fraction of the total: just <b>${fmtFull(D.holdings_by_size.holdings[0])}</b> holdings covering <b>${fmtFull(D.holdings_by_size.area[0])} ha</b>.`,
+      `The "5 and under 10 ha" bracket alone holds <b>${fmtFull(D.holdings_by_size.area[6])} ha</b>, the single largest area share of any size class.`,
+    ],
+    fragmentation:[
+      `<b>${pct(D.fragmentation.values[0], D.fragmentation.total)}%</b> of holdings consist of a <b>single parcel</b> — the majority farm one contiguous plot.`,
+      `Holdings with <b>2–3 parcels</b> make up a further <b>${pct(D.fragmentation.values[1], D.fragmentation.total)}%</b>, meaning nearly <b>88%</b> of farms have three parcels or fewer.`,
+      `Only <b>${pct(D.fragmentation.values[4], D.fragmentation.total)}%</b> of holdings (${fmtFull(D.fragmentation.values[4])}) are highly fragmented with <b>10+ parcels</b>.`,
+      `Fragmentation generally rises with farm size, as larger holdings are more likely to be assembled from multiple parcels over time.`,
+      `Consolidated (1-parcel) holdings are the operational norm, suggesting inheritance-driven splitting is present but not yet dominant nationally.`,
+    ],
+    tenure:[
+      `<b>${pct(D.tenure_type.holdings[1],D.tenure_type.total_holdings)}%</b> of holdings are fully <b>owned</b>, covering <b>${pct(D.tenure_type.area[1],D.tenure_type.total_area)}%</b> of the area under a single tenure form.`,
+      `<b>${pct(D.tenure_type.holdings[2],D.tenure_type.total_holdings)}%</b> of holdings are entirely <b>rented</b> (${fmtFull(D.tenure_type.holdings[2])} holdings, ${fmtFull(D.tenure_type.area[2])} ha).`,
+      `<b>${fmtFull(D.tenure_type.holdings[3])}</b> holdings (${pct(D.tenure_type.holdings[3],D.tenure_type.total_holdings)}%) operate under a <b>mix of tenure forms</b>, often combining owned and rented parcels.`,
+      `Looking at land area directly, <b>${pct(D.tenure_land.owned,D.tenure_land.total)}%</b> of all farmland is owned outright versus <b>${pct(D.tenure_land.rented,D.tenure_land.total)}%</b> rented.`,
+      `Ownership is the dominant tenure arrangement nationally, though renting remains significant enough to shape rural land markets.`,
+    ],
+    demographics:[
+      `Agricultural households make up <b>${pct(D.demographics.ag_households[0],D.demographics.all_households[0])}%</b> of Pakistan's <b>${fmtFull(D.demographics.all_households[0])}</b> total households.`,
+      `Within agricultural households, the male-to-female split (<b>${pct(D.demographics.ag_households[1],D.demographics.ag_households[0])}%</b> vs <b>${pct(D.demographics.ag_households[4],D.demographics.ag_households[0])}%</b>) closely mirrors the national household pattern.`,
+      `Roughly <b>${pct(D.demographics.ag_households[2]+D.demographics.ag_households[5],D.demographics.ag_households[0])}%</b> of agricultural-household members are children under 10.`,
+      `The working-age (10+) population within agricultural households totals <b>${fmtNum(D.demographics.ag_households[3]+D.demographics.ag_households[6])}</b> — the pool available for on-farm labor.`,
+      `Nationally, males (<b>${fmtNum(D.demographics.all_households[1])}</b>) marginally outnumber females (<b>${fmtNum(D.demographics.all_households[4])}</b>) in the household count.`,
+    ],
+    workforce:[
+      `Of household members aged 10+ working in agriculture, <b>${pct(D.workers.full_time.reduce((a,b)=>a+b,0), D.workers.full_time.reduce((a,b)=>a+b,0)+D.workers.part_time.reduce((a,b)=>a+b,0))}%</b> work full-time.`,
+      `Male full-time workers (<b>${fmtNum(D.workers.full_time[0])}</b>) outnumber female full-time workers (<b>${fmtNum(D.workers.full_time[1])}</b>) by roughly <b>2.5 to 1</b>.`,
+      `Part-time work is far more gender-balanced — female part-timers (<b>${fmtNum(D.workers.part_time[1])}</b>) slightly exceed male part-timers (<b>${fmtNum(D.workers.part_time[0])}</b>).`,
+      `<b>${fmtFull(D.hired_workers.households)}</b> households engage hired permanent agricultural workers, employing <b>${fmtFull(D.hired_workers.workers)}</b> people in total.`,
+      `That's an average of <b>${(D.hired_workers.workers/D.hired_workers.households).toFixed(2)}</b> hired workers per hiring household.`,
+    ],
+    landuse:[
+      `<b>${pct(D.land_use.area[0],D.land_use.total_area)}%</b> of total area is <b>arable land</b>; of that, <b>${pct(D.land_use.area[1],D.land_use.area[0])}%</b> is actively cropped and <b>${pct(D.land_use.area[2],D.land_use.area[0])}%</b> lies temporarily fallow.`,
+      `<b>"All other land"</b> accounts for <b>${pct(D.land_use.area[4],D.land_use.total_area)}%</b> of area, split between land that is unused-but-potentially-productive (<b>${pct(D.land_use.area[5],D.land_use.area[4])}%</b>) and truly unproductive land (<b>${pct(D.land_use.area[6],D.land_use.area[4])}%</b>).`,
+      `Forest and wood land is a minor category at just <b>${pct(D.land_use.area[3],D.land_use.total_area)}%</b> of total area.`,
+      `Nearly <b>${fmtNum(D.land_use.area[5])} ha</b> is classified as unused but potentially productive — a meaningful land-reserve for expansion.`,
+      `Fallow land (<b>${fmtNum(D.land_use.area[2])} ha</b>) represents idle capacity within the arable base that could shift into production season to season.`,
+    ],
+    tempcrops:[
+      `<b>Wheat</b> is grown by <b>${fmtFull(D.temp_crops.holdings[0])}</b> holdings — more than the other three tracked crops combined — covering <b>${fmtFull(D.temp_crops.area[0])} ha</b>.`,
+      `<b>Cotton</b> has the largest area among non-wheat crops (<b>${fmtFull(D.temp_crops.area[3])} ha</b>) despite slightly fewer reporting holdings than rice.`,
+      `<b>Rice</b> holdings (<b>${fmtFull(D.temp_crops.holdings[1])}</b>) and <b>Cotton</b> holdings (<b>${fmtFull(D.temp_crops.holdings[3])}</b>) are nearly identical in count, but cotton farms average a larger area.`,
+      `<b>Maize</b> is grown on the smallest average plot size of the four crops — high holding count relative to its modest total area.`,
+      `Combined, these four temporary crops span <b>${fmtNum(D.temp_crops.area.reduce((a,b)=>a+b,0))} ha</b>, a large share of all cropped land nationally.`,
+    ],
+    permcrops:[
+      `<b>Mangoes</b> are the most widely grown permanent crop by holdings reporting (<b>${fmtFull(Math.max(...D.perm_crops.holdings))}</b>), well ahead of any other fruit.`,
+      `By tree count, <b>Kino/Fruiter</b> citrus leads with <b>${fmtFull(Math.max(...D.perm_crops.trees))}</b> trees, followed by apples and bananas.`,
+      `Citrus and orchard fruits (kino, apples, bananas, mangoes, dates) together account for the bulk of all permanent-crop trees recorded.`,
+      `Niche crops like <b>Cheeku</b> and <b>Papayas</b> have the fewest reporting holdings, reflecting localized cultivation.`,
+      `<b>Walnuts</b> and <b>Apples</b> show high holdings-to-tree ratios typical of hillside/orchard smallholdings rather than dense plantations.`,
+      `Across all <b>23 tracked varieties</b>, permanent crops represent a diverse but comparatively small footprint next to staple temporary crops.`,
+    ],
+    livestock:[
+      `<b>Goats</b> are Pakistan's largest livestock population by head count (<b>${fmtNum(D.livestock.Goats.total_head)}</b>), narrowly ahead of buffaloes and cattle.`,
+      `<b>Buffaloes</b> are the most widely-held species by number of holdings (<b>${fmtFull(D.livestock.Buffaloes.total_holdings)}</b>), just ahead of goats and cattle.`,
+      `<b>Sheep</b> are kept in the largest average flock size — <b>${(D.livestock.Sheep.total_head/D.livestock.Sheep.total_holdings).toFixed(1)}</b> head per reporting holding, versus roughly <b>3.5</b> for cattle and buffaloes.`,
+      `Female animals dominate the herd composition across every major species — for buffaloes, females make up roughly <b>92%</b> of counted head, reflecting dairy-oriented retention.`,
+      `<b>Camels</b> (${fmtFull(D.livestock.Camels.total_head)} head), <b>horses</b> (${fmtFull(D.livestock.Horses.total_head)}) and <b>mules</b> (${fmtFull(D.livestock.Mules.total_head)}) are comparatively minor populations next to cattle, buffalo, sheep and goats.`,
+      `<b>Asses</b> (donkeys) remain an important working-animal population at <b>${fmtFull(D.livestock.Asses.total_head)}</b> head across <b>${fmtFull(D.livestock.Asses.total_holdings)}</b> holdings.`,
+    ],
+    rawdata:[
+      `This tab lists every source table exactly as parsed from the original Pakistan Agricultural Census 2000 workbook, for verification and reference.`,
+      `Use the sidebar search to jump to a specific indicator, crop, or livestock species across all 12 source sheets.`,
+      `All figures are national totals from the 2000 census round; values with "–" in the source indicate the underlying breakdown was not published for that cell.`,
+      `Government holdings are reported separately in several tables and excluded from tenure/fragmentation "(*)" totals as per the original publication.`,
+    ],
+  };
+}
+
+
+/* ===================== CHART SPECS ===================== */
+/* Each spec: {id, tab, type, title, emoji, unit, labels, series:[{label,data}], searchable(bool)} */
+function buildChartSpecs(){
+  const D = DATA;
+  const specs = [];
+  const add = s => specs.push(s);
+
+  /* ---------- OVERVIEW ---------- */
+  add({id:'ov_landuse_area', tab:'overview', type:'doughnut', emoji:'🌍', title:'Land Use — Area Share',
+    sub:'Arable vs forest vs other land (ha)',
+    labels:['Arable land','Wood/forest land','All other land'],
+    series:[{label:'Area (ha)', data:[D.land_use.area[0], D.land_use.area[3], D.land_use.area[4]]}]});
+  add({id:'ov_size_bar', tab:'overview', type:'bar', emoji:'📏', title:'Holdings by Size Class', searchable:true,
+    sub:'Number of holdings per bracket',
+    labels:D.holdings_by_size.labels, series:[{label:'Holdings', data:D.holdings_by_size.holdings}]});
+  add({id:'ov_tenure_pie', tab:'overview', type:'pie', emoji:'📜', title:'Tenure Type Split',
+    sub:'Share of holdings by tenure arrangement',
+    labels:D.tenure_type.labels, series:[{label:'Holdings', data:D.tenure_type.holdings}]});
+  add({id:'ov_livestock_bar', tab:'overview', type:'bar', emoji:'🐐', title:'Livestock Head by Species', searchable:true,
+    sub:'Total head/units per species',
+    labels:Object.keys(D.livestock), series:[{label:'Head', data:Object.values(D.livestock).map(s=>s.total_head)}]});
+  add({id:'ov_gender_work', tab:'overview', type:'doughnut', emoji:'👷', title:'Full-time Workforce by Gender',
+    sub:'Members 10y+ working full-time in agriculture',
+    labels:D.workers.labels, series:[{label:'Full-time', data:D.workers.full_time}]});
+  add({id:'ov_hh_split', tab:'overview', type:'pie', emoji:'🏘️', title:'Agricultural vs Non-Agricultural Households',
+    sub:'Share of all Pakistani households',
+    labels:['Agricultural households','Other households'],
+    series:[{label:'Households', data:[D.demographics.ag_households[0], D.demographics.all_households[0]-D.demographics.ag_households[0]]}]});
+
+  /* ---------- HOLDINGS & SIZE ---------- */
+  const sizeLabelsNoGov = D.holdings_by_size.labels.slice(1);
+  const sizeHoldNoGov = D.holdings_by_size.holdings.slice(1);
+  const sizeAreaNoGov = D.holdings_by_size.area.slice(1);
+  add({id:'hs_holdings_bar', tab:'holdings', type:'bar', emoji:'🚜', title:'Number of Holdings by Size Class', searchable:true,
+    sub:'Excludes Government holdings', labels:sizeLabelsNoGov, series:[{label:'Holdings', data:sizeHoldNoGov}]});
+  add({id:'hs_area_bar', tab:'holdings', type:'bar', emoji:'🗺️', title:'Total Area by Size Class', searchable:true,
+    sub:'Hectares per size bracket', labels:sizeLabelsNoGov, series:[{label:'Area (ha)', data:sizeAreaNoGov}]});
+  add({id:'hs_holdings_pie', tab:'holdings', type:'pie', emoji:'🥧', title:'Share of Holdings by Size',
+    sub:'Percentage of total holding count', labels:sizeLabelsNoGov, series:[{label:'Holdings', data:sizeHoldNoGov}]});
+  add({id:'hs_area_pie', tab:'holdings', type:'pie', emoji:'🥧', title:'Share of Area by Size',
+    sub:'Percentage of total area', labels:sizeLabelsNoGov, series:[{label:'Area (ha)', data:sizeAreaNoGov}]});
+  add({id:'hs_avgsize_bar', tab:'holdings', type:'bar', emoji:'📐', title:'Average Plot Size by Class', searchable:true,
+    sub:'Area ÷ holdings (ha/holding)', labels:sizeLabelsNoGov,
+    series:[{label:'Avg ha/holding', data:sizeAreaNoGov.map((a,i)=>+(a/sizeHoldNoGov[i]).toFixed(2))}]});
+  add({id:'hs_radar', tab:'holdings', type:'radar', emoji:'🕸️', title:'Holdings vs Area (Normalized)',
+    sub:'Shape comparison across size classes', labels:sizeLabelsNoGov,
+    series:[{label:'Holdings % ', data:sizeHoldNoGov.map(v=>+pct(v,D.totals.holdings))},
+             {label:'Area %', data:sizeAreaNoGov.map(v=>+pct(v,D.totals.area))}]});
+
+  /* ---------- FRAGMENTATION ---------- */
+  add({id:'fr_pie', tab:'fragmentation', type:'pie', emoji:'🧩', title:'Holdings by Number of Parcels',
+    sub:'Distribution of parcel counts', labels:D.fragmentation.labels, series:[{label:'Holdings', data:D.fragmentation.values}]});
+  add({id:'fr_bar', tab:'fragmentation', type:'bar', emoji:'📊', title:'Parcel Count — Holdings', searchable:true,
+    sub:'Number of holdings per parcel bracket', labels:D.fragmentation.labels, series:[{label:'Holdings', data:D.fragmentation.values}]});
+  add({id:'fr_polar', tab:'fragmentation', type:'polarArea', emoji:'🌀', title:'Fragmentation Intensity',
+    sub:'Relative weight of each parcel bracket', labels:D.fragmentation.labels, series:[{label:'Holdings', data:D.fragmentation.values}]});
+  add({id:'fr_doughnut', tab:'fragmentation', type:'doughnut', emoji:'🍩', title:'Consolidated vs Fragmented',
+    sub:'1–3 parcels vs 4+ parcels', labels:['1–3 parcels (consolidated)','4+ parcels (fragmented)'],
+    series:[{label:'Holdings', data:[D.fragmentation.values[0]+D.fragmentation.values[1], D.fragmentation.values[2]+D.fragmentation.values[3]+D.fragmentation.values[4]]}]});
+
+  /* ---------- TENURE ---------- */
+  add({id:'tn_holdings_bar', tab:'tenure', type:'bar', emoji:'📜', title:'Holdings by Tenure Type', searchable:true,
+    sub:'Number of holdings', labels:D.tenure_type.labels, series:[{label:'Holdings', data:D.tenure_type.holdings}]});
+  add({id:'tn_area_bar', tab:'tenure', type:'bar', emoji:'🗺️', title:'Area by Tenure Type', searchable:true,
+    sub:'Hectares under each tenure form', labels:D.tenure_type.labels, series:[{label:'Area (ha)', data:D.tenure_type.area}]});
+  add({id:'tn_area_pie', tab:'tenure', type:'pie', emoji:'🥧', title:'Area Owned vs Rented',
+    sub:'Direct tenure-of-land split', labels:['Owned','Rented'], series:[{label:'Area (ha)', data:[D.tenure_land.owned, D.tenure_land.rented]}]});
+  add({id:'tn_holdings_doughnut', tab:'tenure', type:'doughnut', emoji:'🍩', title:'Owned vs Rented vs Mixed Holdings',
+    sub:'Excludes "under one form" aggregate', labels:['Owned','Rented','Mixed forms'],
+    series:[{label:'Holdings', data:[D.tenure_type.holdings[1], D.tenure_type.holdings[2], D.tenure_type.holdings[3]]}]});
+  add({id:'tn_compare_bar', tab:'tenure', type:'bar', emoji:'⚖️', title:'Owned vs Rented — Holdings & Area',
+    sub:'Side-by-side comparison', labels:['Owned','Rented'],
+    series:[{label:'Holdings', data:[D.tenure_type.holdings[1], D.tenure_type.holdings[2]]},
+             {label:'Area (ha, ÷10)', data:[Math.round(D.tenure_type.area[1]/10), Math.round(D.tenure_type.area[2]/10)]}]});
+
+  /* ---------- DEMOGRAPHICS ---------- */
+  add({id:'dm_all_bar', tab:'demographics', type:'bar', emoji:'👥', title:'All Households — Population Breakdown', searchable:true,
+    sub:'By sex and age group', labels:D.demographics.labels, series:[{label:'Persons', data:D.demographics.all_households}]});
+  add({id:'dm_ag_bar', tab:'demographics', type:'bar', emoji:'🌾', title:'Agricultural Households — Population Breakdown', searchable:true,
+    sub:'By sex and age group', labels:D.demographics.labels, series:[{label:'Persons', data:D.demographics.ag_households}]});
+  add({id:'dm_gender_all_pie', tab:'demographics', type:'pie', emoji:'⚥', title:'Gender Split — All Households',
+    sub:'Male vs female, nationally', labels:['Male','Female'], series:[{label:'Persons', data:[D.demographics.all_households[1], D.demographics.all_households[4]]}]});
+  add({id:'dm_gender_ag_pie', tab:'demographics', type:'pie', emoji:'⚥', title:'Gender Split — Agricultural Households',
+    sub:'Male vs female, farm households', labels:['Male','Female'], series:[{label:'Persons', data:[D.demographics.ag_households[1], D.demographics.ag_households[4]]}]});
+  add({id:'dm_age_stack', tab:'demographics', type:'bar', emoji:'🧒', title:'Under-10 vs 10+ (Agricultural Households)',
+    sub:'Age structure by gender', labels:['Male','Female'],
+    series:[{label:'Under 10', data:[D.demographics.ag_households[2], D.demographics.ag_households[5]]},
+             {label:'10 and over', data:[D.demographics.ag_households[3], D.demographics.ag_households[6]]}]});
+
+  /* ---------- WORKFORCE ---------- */
+  add({id:'wf_fullpart_bar', tab:'workforce', type:'bar', emoji:'⏱️', title:'Full-time vs Part-time by Gender',
+    sub:'Members 10y+ working in agriculture', labels:D.workers.labels,
+    series:[{label:'Full-time', data:D.workers.full_time},{label:'Part-time', data:D.workers.part_time}]});
+  add({id:'wf_full_pie', tab:'workforce', type:'pie', emoji:'🥧', title:'Full-time Workers — Gender Share',
+    sub:'', labels:D.workers.labels, series:[{label:'Full-time', data:D.workers.full_time}]});
+  add({id:'wf_part_pie', tab:'workforce', type:'pie', emoji:'🥧', title:'Part-time Workers — Gender Share',
+    sub:'', labels:D.workers.labels, series:[{label:'Part-time', data:D.workers.part_time}]});
+  add({id:'wf_hired_doughnut', tab:'workforce', type:'doughnut', emoji:'🧑‍🌾', title:'Hired Workers per Hiring Household',
+    sub:'Ratio illustration', labels:['Households','Avg workers/household ×100k'],
+    series:[{label:'Count', data:[D.hired_workers.households, Math.round((D.hired_workers.workers/D.hired_workers.households)*100000)]}]});
+
+  /* ---------- LAND USE ---------- */
+  add({id:'lu_holdings_bar', tab:'landuse', type:'bar', emoji:'🚜', title:'Holdings Reporting by Land Use Category', searchable:true,
+    sub:'Number of holdings', labels:D.land_use.labels, series:[{label:'Holdings', data:D.land_use.holdings}]});
+  add({id:'lu_area_bar', tab:'landuse', type:'bar', emoji:'🗺️', title:'Area by Land Use Category', searchable:true,
+    sub:'Hectares', labels:D.land_use.labels, series:[{label:'Area (ha)', data:D.land_use.area}]});
+  add({id:'lu_area_pie', tab:'landuse', type:'pie', emoji:'🥧', title:'Land Use — Area Share (Detailed)',
+    sub:'All 7 sub-categories', labels:D.land_use.labels, series:[{label:'Area (ha)', data:D.land_use.area}]});
+  add({id:'lu_polar', tab:'landuse', type:'polarArea', emoji:'🌀', title:'Land Use Intensity Map',
+    sub:'Relative area weight', labels:D.land_use.labels, series:[{label:'Area (ha)', data:D.land_use.area}]});
+
+  /* ---------- TEMPORARY CROPS ---------- */
+  add({id:'tc_holdings_bar', tab:'tempcrops', type:'bar', emoji:'🧑‍🌾', title:'Holdings Reporting by Crop', searchable:true,
+    sub:'Wheat, Rice, Maize, Cotton', labels:D.temp_crops.labels, series:[{label:'Holdings', data:D.temp_crops.holdings}]});
+  add({id:'tc_area_bar', tab:'tempcrops', type:'bar', emoji:'🗺️', title:'Cropped Area by Crop', searchable:true,
+    sub:'Hectares', labels:D.temp_crops.labels, series:[{label:'Area (ha)', data:D.temp_crops.area}]});
+  add({id:'tc_area_pie', tab:'tempcrops', type:'pie', emoji:'🥧', title:'Area Share by Crop',
+    sub:'', labels:D.temp_crops.labels, series:[{label:'Area (ha)', data:D.temp_crops.area}]});
+  add({id:'tc_radar', tab:'tempcrops', type:'radar', emoji:'🕸️', title:'Holdings vs Area (Normalized)',
+    sub:'Shape comparison', labels:D.temp_crops.labels,
+    series:[{label:'Holdings %', data:D.temp_crops.holdings.map(v=>+pct(v,D.temp_crops.holdings.reduce((a,b)=>a+b,0)))},
+             {label:'Area %', data:D.temp_crops.area.map(v=>+pct(v,D.temp_crops.area.reduce((a,b)=>a+b,0)))}]});
+  add({id:'tc_avgplot_bar', tab:'tempcrops', type:'bar', emoji:'📐', title:'Average Plot Size by Crop', searchable:true,
+    sub:'Area ÷ holdings (ha/holding)', labels:D.temp_crops.labels,
+    series:[{label:'Avg ha/holding', data:D.temp_crops.area.map((a,i)=>+(a/D.temp_crops.holdings[i]).toFixed(2))}]});
+
+  /* ---------- PERMANENT CROPS ---------- */
+  const pcIdx = D.perm_crops.labels.map((l,i)=>i);
+  const byHold = [...pcIdx].sort((a,b)=>D.perm_crops.holdings[b]-D.perm_crops.holdings[a]);
+  const byTree = [...pcIdx].sort((a,b)=>D.perm_crops.trees[b]-D.perm_crops.trees[a]);
+  const top10H = byHold.slice(0,10), top10T = byTree.slice(0,10), top5T = byTree.slice(0,5), top5H = byHold.slice(0,5);
+  add({id:'pc_top10_holdings', tab:'permcrops', type:'bar', emoji:'🏆', title:'Top 10 Crops — Holdings Reporting',
+    sub:'Most widely grown permanent crops', searchable:true,
+    labels:top10H.map(i=>D.perm_crops.labels[i]), series:[{label:'Holdings', data:top10H.map(i=>D.perm_crops.holdings[i])}]});
+  add({id:'pc_top10_trees', tab:'permcrops', type:'bar', emoji:'🌳', title:'Top 10 Crops — Tree/Plant Count',
+    sub:'Largest tree populations', searchable:true,
+    labels:top10T.map(i=>D.perm_crops.labels[i]), series:[{label:'Trees', data:top10T.map(i=>D.perm_crops.trees[i])}]});
+  add({id:'pc_all_holdings', tab:'permcrops', type:'bar', emoji:'📋', title:'All 23 Crops — Holdings Reporting',
+    sub:'Full ranked list (filterable)', searchable:true,
+    labels:byHold.map(i=>D.perm_crops.labels[i]), series:[{label:'Holdings', data:byHold.map(i=>D.perm_crops.holdings[i])}]});
+  add({id:'pc_all_trees', tab:'permcrops', type:'bar', emoji:'📋', title:'All 23 Crops — Tree Count',
+    sub:'Full ranked list (filterable)', searchable:true,
+    labels:byTree.map(i=>D.perm_crops.labels[i]), series:[{label:'Trees', data:byTree.map(i=>D.perm_crops.trees[i])}]});
+  add({id:'pc_top5_pie', tab:'permcrops', type:'pie', emoji:'🥧', title:'Top 5 Crops by Tree Count',
+    sub:'Share among leading fruit crops',
+    labels:top5T.map(i=>D.perm_crops.labels[i]), series:[{label:'Trees', data:top5T.map(i=>D.perm_crops.trees[i])}]});
+  add({id:'pc_top5_doughnut', tab:'permcrops', type:'doughnut', emoji:'🍩', title:'Top 5 Crops by Holdings',
+    sub:'Share among most-grown crops',
+    labels:top5H.map(i=>D.perm_crops.labels[i]), series:[{label:'Holdings', data:top5H.map(i=>D.perm_crops.holdings[i])}]});
+  add({id:'pc_avgtrees_bar', tab:'permcrops', type:'bar', emoji:'🌲', title:'Avg Trees per Reporting Holding (Top 10)',
+    sub:'Trees ÷ holdings — orchard density', searchable:true,
+    labels:top10T.map(i=>D.perm_crops.labels[i]),
+    series:[{label:'Avg trees/holding', data:top10T.map(i=>+(D.perm_crops.trees[i]/D.perm_crops.holdings[i]).toFixed(1))}]});
+  add({id:'pc_polar', tab:'permcrops', type:'polarArea', emoji:'🌀', title:'Top 6 Crops — Holdings Intensity',
+    sub:'Relative cultivation weight',
+    labels:byHold.slice(0,6).map(i=>D.perm_crops.labels[i]), series:[{label:'Holdings', data:byHold.slice(0,6).map(i=>D.perm_crops.holdings[i])}]});
+
+  /* ---------- LIVESTOCK ---------- */
+  const spNames = Object.keys(D.livestock);
+  add({id:'lv_head_bar', tab:'livestock', type:'bar', emoji:'🐐', title:'Total Head by Species', searchable:true,
+    sub:'All 8 tracked species', labels:spNames, series:[{label:'Head', data:spNames.map(s=>D.livestock[s].total_head)}]});
+  add({id:'lv_holdings_bar', tab:'livestock', type:'bar', emoji:'🏠', title:'Holdings Reporting by Species', searchable:true,
+    sub:'Number of farms keeping each species', labels:spNames, series:[{label:'Holdings', data:spNames.map(s=>D.livestock[s].total_holdings)}]});
+  add({id:'lv_head_pie', tab:'livestock', type:'pie', emoji:'🥧', title:'Head Count Share by Species',
+    sub:'', labels:spNames, series:[{label:'Head', data:spNames.map(s=>D.livestock[s].total_head)}]});
+  add({id:'lv_flocksize_bar', tab:'livestock', type:'bar', emoji:'📐', title:'Average Herd Size per Holding', searchable:true,
+    sub:'Head ÷ holdings, by species', labels:spNames,
+    series:[{label:'Avg head/holding', data:spNames.map(s=>+(D.livestock[s].total_head/D.livestock[s].total_holdings).toFixed(2))}]});
+  add({id:'lv_bigfour_polar', tab:'livestock', type:'polarArea', emoji:'🌀', title:'"Big Four" Species Weight',
+    sub:'Cattle, Buffalo, Sheep, Goats',
+    labels:['Cattle','Buffaloes','Sheep','Goats'], series:[{label:'Head', data:['Cattle','Buffaloes','Sheep','Goats'].map(s=>D.livestock[s].total_head)}]});
+
+  spNames.forEach(sp=>{
+    const entry = D.livestock[sp];
+    const genderRows = entry.sub.filter(r=>r.label==='Male'||r.label==='Female');
+    const ageRows = entry.sub.filter(r=>r.label!=='Male'&&r.label!=='Female');
+    if(genderRows.length===2){
+      add({id:`lv_${sp}_gender`, tab:'livestock', type:'doughnut', emoji:speciesEmoji(sp), title:`${sp} — Gender Split (Head)`,
+        sub:`${fmtFull(entry.total_head)} total head`,
+        labels:genderRows.map(r=>r.label), series:[{label:'Head', data:genderRows.map(r=>r.head)}]});
+    }
+    if(ageRows.length===2){
+      add({id:`lv_${sp}_age`, tab:'livestock', type:'bar', emoji:speciesEmoji(sp), title:`${sp} — Age Structure (Head)`,
+        sub:`${fmtFull(entry.total_holdings)} holdings reporting`,
+        labels:ageRows.map(r=>r.label), series:[{label:'Head', data:ageRows.map(r=>r.head)}]});
+    }
+  });
+
+  return specs;
+}
+function speciesEmoji(sp){
+  const map = {Cattle:'🐄',Buffaloes:'🐃',Sheep:'🐑',Goats:'🐐',Camels:'🐫',Horses:'🐴',Mules:'🐴',Asses:'🫏'};
+  return map[sp] || '🐾';
+}
+
+
+/* ===================== STATE ===================== */
+const STATE = {
+  theme: 'light',
+  activeTab: 'overview',
+  tabFilters: {}, // { [tabId]: {search, sortDir, topN} }
+};
+const chartInstances = {};
+
+function maxItemsForTab(tabId){
+  let max = 0;
+  CHART_SPECS.filter(s=>s.tab===tabId && s.searchable).forEach(s=>{ max = Math.max(max, s.labels.length); });
+  return max;
+}
+function getTabFilter(tabId){
+  if(!STATE.tabFilters[tabId]){
+    const max = maxItemsForTab(tabId);
+    STATE.tabFilters[tabId] = { search:'', sortDir:'desc', topN: max || 10 };
+  }
+  return STATE.tabFilters[tabId];
+}
+
+/* ===================== RENDER: TABS NAV ===================== */
+function renderTabNav(){
+  const nav = document.getElementById('tabnav');
+  nav.innerHTML = TABS.map(t=>`<button data-tab="${t.id}" class="${t.id===STATE.activeTab?'active':''}">${t.emoji} ${t.label}</button>`).join('');
+  nav.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ STATE.activeTab = btn.dataset.tab; showTab(); });
+  });
+}
+
+function showTab(){
+  document.querySelectorAll('nav.tabnav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===STATE.activeTab));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+STATE.activeTab));
+  // lazy render charts for this tab
+  renderChartsForTab(STATE.activeTab);
+}
+
+/* ===================== RENDER: TAB PANELS SKELETON ===================== */
+const KPIS = buildKPIs();
+const FINDINGS = buildFindings();
+let CHART_SPECS = [];
+
+function renderPanels(){
+  const root = document.getElementById('panels-root');
+  root.innerHTML = TABS.map(t=>{
+    const kpis = KPIS[t.id] || [];
+    const findings = FINDINGS[t.id] || [];
+    const maxItems = maxItemsForTab(t.id);
+    const hasFilters = maxItems > 0;
+    const tf = hasFilters ? getTabFilter(t.id) : null;
+    const filterBarHtml = !hasFilters ? '' : `
+      <div class="tab-filter-bar" data-tab="${t.id}">
+        <div class="tf-group">
+          <label for="tf-search-${t.id}">🔍 Search</label>
+          <input type="text" id="tf-search-${t.id}" placeholder="e.g. ${t.id==='livestock'?'Cattle, Goats…':(t.id==='permcrops'?'Mango, Apples…':'category name…')}">
+        </div>
+        <div class="tf-group">
+          <label for="tf-sort-${t.id}">↕️ Sort Order</label>
+          <select id="tf-sort-${t.id}">
+            <option value="desc" ${tf.sortDir==='desc'?'selected':''}>High → Low</option>
+            <option value="asc" ${tf.sortDir==='asc'?'selected':''}>Low → High</option>
+          </select>
+        </div>
+        ${maxItems>5 ? `
+        <div class="tf-group">
+          <label for="tf-topn-${t.id}">🔢 Show</label>
+          <select id="tf-topn-${t.id}">
+            ${[3,5,10,15,maxItems].filter((v,i,arr)=>v<=maxItems && arr.indexOf(v)===i).map(v=>`<option value="${v}" ${tf.topN===v?'selected':''}>Top ${v}</option>`).join('')}
+          </select>
+        </div>` : ''}
+        <button class="tf-reset" id="tf-reset-${t.id}">↺ Reset</button>
+        <div class="tf-count" id="tf-count-${t.id}"></div>
+      </div>`;
+    return `
+    <section class="tab-panel" id="panel-${t.id}">
+      <div class="kpi-grid">
+        ${kpis.map(k=>`
+          <div class="kpi-card">
+            <span class="emoji">${k.emoji}</span>
+            <div class="kpi-label">${k.label}</div>
+            <div class="kpi-value" data-countup="${(''+k.value).replace(/[^0-9.\-]/g,'')}">${k.value}</div>
+            <div class="kpi-sub">${k.sub||''}</div>
+          </div>`).join('')}
+      </div>
+      <div class="findings-box">
+        <h4>💡 Key Findings</h4>
+        <ul>${findings.map(f=>`<li>${f}</li>`).join('')}</ul>
+      </div>
+      ${filterBarHtml}
+      <div class="section-label">📊 Charts &amp; Visualizations</div>
+      <div class="charts-grid" id="grid-${t.id}"></div>
+    </section>`;
+  }).join('');
+  wireTabFilters();
+}
+
+function wireTabFilters(){
+  TABS.forEach(t=>{
+    const bar = document.querySelector(`.tab-filter-bar[data-tab="${t.id}"]`);
+    if(!bar) return;
+    const searchEl = document.getElementById(`tf-search-${t.id}`);
+    const sortEl = document.getElementById(`tf-sort-${t.id}`);
+    const topnEl = document.getElementById(`tf-topn-${t.id}`);
+    const resetBtn = document.getElementById(`tf-reset-${t.id}`);
+    const maxItems = maxItemsForTab(t.id);
+
+    function updateCount(){
+      const tf = getTabFilter(t.id);
+      const specs = CHART_SPECS.filter(s=>s.tab===t.id && s.searchable);
+      if(!specs.length) return;
+      const {labels} = applySearchSort(specs[0]);
+      const el = document.getElementById(`tf-count-${t.id}`);
+      if(el) el.textContent = `Showing ${labels.length} of ${maxItems}`;
+    }
+
+    if(searchEl) searchEl.addEventListener('input', (e)=>{
+      getTabFilter(t.id).search = e.target.value;
+      applyFiltersToTab(t.id); updateCount();
+    });
+    if(sortEl) sortEl.addEventListener('change', (e)=>{
+      getTabFilter(t.id).sortDir = e.target.value;
+      applyFiltersToTab(t.id); updateCount();
+    });
+    if(topnEl) topnEl.addEventListener('change', (e)=>{
+      getTabFilter(t.id).topN = +e.target.value;
+      applyFiltersToTab(t.id); updateCount();
+    });
+    if(resetBtn) resetBtn.addEventListener('click', ()=>{
+      STATE.tabFilters[t.id] = { search:'', sortDir:'desc', topN: maxItems || 10 };
+      if(searchEl) searchEl.value = '';
+      if(sortEl) sortEl.value = 'desc';
+      if(topnEl) topnEl.value = maxItems;
+      applyFiltersToTab(t.id); updateCount();
+    });
+    updateCount();
+  });
+}
+
+function rawDataHTML(){
+  const D = DATA;
+  const sheets = [
+    {t:'Number & Area of Holdings by Size', rows: D.holdings_by_size.labels.map((l,i)=>[l, fmtFull(D.holdings_by_size.holdings[i]), fmtFull(D.holdings_by_size.area[i])]), cols:['Category','Holdings','Area (ha)']},
+    {t:'Fragmentation (Parcels)', rows: D.fragmentation.labels.map((l,i)=>[l, fmtFull(D.fragmentation.values[i])]), cols:['Parcels','Holdings']},
+    {t:'Tenure Type', rows: D.tenure_type.labels.map((l,i)=>[l, fmtFull(D.tenure_type.holdings[i]), fmtFull(D.tenure_type.area[i])]), cols:['Tenure','Holdings','Area (ha)']},
+    {t:'Land Use', rows: D.land_use.labels.map((l,i)=>[l, fmtFull(D.land_use.holdings[i]), fmtFull(D.land_use.area[i])]), cols:['Category','Holdings','Area (ha)']},
+    {t:'Temporary Crops', rows: D.temp_crops.labels.map((l,i)=>[l, fmtFull(D.temp_crops.holdings[i]), fmtFull(D.temp_crops.area[i])]), cols:['Crop','Holdings','Area (ha)']},
+    {t:'Permanent Crops', rows: D.perm_crops.labels.map((l,i)=>[l, fmtFull(D.perm_crops.holdings[i]), fmtFull(D.perm_crops.trees[i])]), cols:['Crop','Holdings','Trees']},
+    {t:'Livestock', rows: Object.keys(D.livestock).map(sp=>[sp, fmtFull(D.livestock[sp].total_holdings), fmtFull(D.livestock[sp].total_head)]), cols:['Species','Holdings','Head']},
+  ];
+  return `
+  <div class="findings-box"><h4>💡 About This Data</h4><ul>${FINDINGS.rawdata.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+  ${sheets.map(s=>`
+    <div class="section-label">🗂️ ${s.t}</div>
+    <div class="chart-card" style="cursor:default;">
+      <div style="overflow-x:auto;">
+      <table class="raw-table" data-searchable="1" style="width:100%; border-collapse:collapse; font-size:12.5px;">
+        <thead><tr>${s.cols.map(c=>`<th style="text-align:left; padding:8px 10px; border-bottom:2px solid var(--border); color:var(--text-dim); font-size:11px; text-transform:uppercase; letter-spacing:.04em;">${c}</th>`).join('')}</tr></thead>
+        <tbody>${s.rows.map(r=>`<tr class="raw-row">${r.map((c,i)=>`<td style="padding:7px 10px; border-bottom:1px solid var(--border); ${i>0?'font-family:IBM Plex Mono,monospace; text-align:right;':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+      </div>
+    </div>
+  `).join('')}`;
+}
+
+/* ===================== CHART RENDERING ===================== */
+function themeColors(){
+  const dark = STATE.theme==='dark';
+  return {
+    text: dark ? '#c9d3e0' : '#3d4656',
+    grid: dark ? 'rgba(255,255,255,.06)' : 'rgba(16,24,40,.06)',
+  };
+}
+
+function applySearchSort(spec){
+  let labels = spec.labels.slice();
+  let series = spec.series.map(s=>({label:s.label, data:s.data.slice()}));
+  if(!spec.searchable) return {labels, series};
+  const tf = getTabFilter(spec.tab);
+  if(tf.search.trim()){
+    const q = tf.search.trim().toLowerCase();
+    const keepIdx = labels.map((l,i)=>l.toLowerCase().includes(q) ? i : -1).filter(i=>i>=0);
+    labels = keepIdx.map(i=>labels[i]);
+    series = series.map(s=>({label:s.label, data:keepIdx.map(i=>s.data[i])}));
+  }
+  if(labels.length>0){
+    let idxs = labels.map((_,i)=>i);
+    idxs.sort((a,b)=> tf.sortDir==='desc' ? series[0].data[b]-series[0].data[a] : series[0].data[a]-series[0].data[b]);
+    const n = Math.min(tf.topN, idxs.length);
+    idxs = idxs.slice(0, n);
+    labels = idxs.map(i=>labels[i]);
+    series = series.map(s=>({label:s.label, data:idxs.map(i=>s.data[i])}));
+  }
+  return {labels, series};
+}
+
+function renderChartsForTab(tabId){
+  const grid = document.getElementById('grid-'+tabId);
+  if(!grid || grid.dataset.rendered==='1') { if(grid) applyFiltersToTab(tabId); return; }
+  const specs = CHART_SPECS.filter(s=>s.tab===tabId);
+  grid.innerHTML = specs.map(s=>`
+    <div class="chart-card" data-chart-id="${s.id}">
+      <div class="chart-title">${s.emoji} ${s.title}</div>
+      <div class="chart-sub">${s.sub||''}</div>
+      <div class="chart-wrap"><canvas id="cv-${s.id}"></canvas></div>
+      <div class="click-hint">👆 click a segment for details</div>
+    </div>`).join('');
+  specs.forEach(s=>drawChart(s));
+  grid.dataset.rendered = '1';
+}
+
+function drawChart(spec, override){
+  const canvas = document.getElementById('cv-'+spec.id);
+  if(!canvas) return;
+  const {labels, series} = override || applySearchSort(spec);
+  const tc = themeColors();
+  const isMulti = series.length>1;
+  const colors = labels.map((_,i)=>PALETTE[i % PALETTE.length]);
+
+  let datasets;
+  if(['pie','doughnut','polarArea'].includes(spec.type)){
+    datasets = [{
+      label: series[0].label, data: series[0].data,
+      backgroundColor: colors.map(c=>alpha(c,.85)),
+      borderColor: STATE.theme==='dark' ? '#131a26' : '#ffffff',
+      borderWidth: 2,
+    }];
+  } else if(spec.type==='radar'){
+    datasets = series.map((s,i)=>({
+      label:s.label, data:s.data,
+      backgroundColor: alpha(PALETTE[i%PALETTE.length], .18),
+      borderColor: PALETTE[i%PALETTE.length], borderWidth:2, pointBackgroundColor:PALETTE[i%PALETTE.length],
+    }));
+  } else {
+    datasets = series.map((s,i)=>({
+      label:s.label, data:s.data,
+      backgroundColor: isMulti ? alpha(PALETTE[i%PALETTE.length], .8) : labels.map((_,j)=>alpha(PALETTE[j%PALETTE.length], .8)),
+      borderColor: isMulti ? PALETTE[i%PALETTE.length] : labels.map((_,j)=>PALETTE[j%PALETTE.length]),
+      borderWidth:1.5, borderRadius:5, maxBarThickness: 46,
+    }));
+  }
+
+  if(chartInstances[spec.id]) chartInstances[spec.id].destroy();
+
+  const commonScales = ['pie','doughnut','polarArea','radar'].includes(spec.type) ? {} : {
+    x:{ ticks:{ color:tc.text, font:{size:10}, maxRotation:55, minRotation: labels.some(l=>l.length>10)?35:0 }, grid:{display:false} },
+    y:{ ticks:{ color:tc.text, font:{size:10}, callback:v=>fmtNum(v) }, grid:{color:tc.grid} },
+  };
+  const isCoordType = ['pie','doughnut','polarArea','radar'].includes(spec.type);
+
+  chartInstances[spec.id] = new Chart(canvas.getContext('2d'), {
+    type: spec.type,
+    data: {labels, datasets},
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      animation:{duration:700, easing:'easeOutQuart'},
+      plugins:{
+        legend:{ display: isMulti || isCoordType, position:'bottom', labels:{color:tc.text, font:{size:10.5}, boxWidth:11, padding:8} },
+        tooltip:{
+          backgroundColor: STATE.theme==='dark' ? '#1a2231' : '#ffffff', titleColor:tc.text, bodyColor:tc.text,
+          borderColor: STATE.theme==='dark' ? '#2a3648' : '#e2e5ea', borderWidth:1, padding:10, titleFont:{size:12,weight:'600'}, bodyFont:{size:11.5},
+          callbacks:{ label: (ctx)=> `${ctx.dataset.label}: ${fmtFull(ctx.parsed.y!==undefined?ctx.parsed.y:ctx.parsed)}` }
+        },
+      },
+      scales: commonScales,
+      onClick: (evt, elements)=>{
+        if(!elements.length) return;
+        const el = elements[0];
+        openModal(spec, labels[el.index], series.map(s=>s.data[el.index]), series.map(s=>s.label), labels, series);
+      }
+    }
+  });
+}
+
+function applyFiltersToTab(tabId){
+  CHART_SPECS.filter(s=>s.tab===tabId).forEach(s=>{
+    const canvas = document.getElementById('cv-'+s.id);
+    if(canvas) drawChart(s);
+  });
+}
+
+function redrawAllRenderedCharts(){
+  Object.keys(chartInstances).forEach(id=>{
+    const spec = CHART_SPECS.find(s=>s.id===id);
+    if(spec) drawChart(spec);
+  });
+}
+
+/* ===================== MODAL ===================== */
+function openModal(spec, label, values, seriesLabels, allLabels, allSeries){
+  const overlay = document.getElementById('modal-overlay');
+  const total = allSeries[0].data.reduce((a,b)=>a+b,0);
+  const val = values[0];
+  const share = pct(val, total);
+  document.getElementById('modal-title').textContent = `${spec.emoji} ${label}`;
+  document.getElementById('modal-sub').textContent = spec.title;
+
+  let statsHtml = seriesLabels.map((sl,i)=>`
+    <div class="modal-stat">
+      <div class="l">${sl}</div>
+      <div class="v">${fmtFull(values[i])}</div>
+    </div>`).join('');
+  statsHtml += `
+    <div class="modal-stat">
+      <div class="l">Share of ${seriesLabels[0]} total</div>
+      <div class="v">${share}%</div>
+      <div class="modal-bar-bg"><div class="modal-bar-fill" style="width:${Math.min(100,share)}%"></div></div>
+    </div>
+    <div class="modal-stat">
+      <div class="l">Rank</div>
+      <div class="v">#${allSeries[0].data.slice().sort((a,b)=>b-a).indexOf(val)+1} of ${allLabels.length}</div>
+    </div>`;
+  document.getElementById('modal-stats').innerHTML = statsHtml;
+  overlay.classList.add('open');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('open'); }
+
+/* Sidebar removed — filters keep their default state (full data, sorted desc). */
+function filterRawTables(){ /* raw data tab removed; kept as no-op for safety */ }
+
+/* ===================== COUNT-UP ===================== */
+function countUpKPIs(){
+  document.querySelectorAll('[data-countup]').forEach(el=>{
+    const target = parseFloat(el.dataset.countup);
+    const finalText = el.textContent;
+    if(isNaN(target) || target===0){ return; }
+    let frame = 0; const frames = 40;
+    const timer = setInterval(()=>{
+      frame++;
+      const progress = frame/frames;
+      const eased = 1 - Math.pow(1-progress, 3);
+      if(progress>=1){ el.textContent = finalText; clearInterval(timer); return; }
+      const cur = target*eased;
+      el.textContent = finalText.replace(/[0-9][0-9.,]*/, (Math.abs(cur)<10 ? cur.toFixed(2) : Math.round(cur).toLocaleString()));
+    }, 16);
+  });
+}
+
+/* ===================================================================
+   ANIMATED BACKGROUND: PARTICLES + SCROLL PARALLAX
+   =================================================================== */
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IS_COARSE_POINTER = window.matchMedia('(hover: none), (pointer: coarse)').matches || ('ontouchstart' in window);
+
+function spawnParticles(){
+  const wrap = document.getElementById('bg-particles');
+  if(!wrap || REDUCED_MOTION) return;
+  const count = IS_COARSE_POINTER ? 14 : 26;
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'bg-particle';
+    const size = 3 + Math.random()*5;
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    p.style.left = Math.random()*100+'%';
+    p.style.top = Math.random()*100+'%';
+    const px = (Math.random()*80-40).toFixed(0)+'px';
+    const py = -(120+Math.random()*160).toFixed(0)+'px';
+    p.style.setProperty('--px', px);
+    p.style.setProperty('--py', py);
+    const dur = 14 + Math.random()*18;
+    p.style.animationDuration = dur+'s';
+    p.style.animationDelay = (-Math.random()*dur)+'s';
+    wrap.appendChild(p);
+  }
+}
+
+function wireScrollParallax(){
+  if(REDUCED_MOTION) return;
+  const grid = document.querySelector('.bg-grid');
+  const orbs = document.querySelectorAll('.bg-orb');
+  let ticking = false;
+  window.addEventListener('scroll', ()=>{
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(()=>{
+      const y = window.scrollY;
+      if(grid) grid.style.transform = `perspective(600px) rotateX(58deg) translateY(${y*0.06}px)`;
+      orbs.forEach((o,i)=>{
+        const speed = 0.03 + i*0.015;
+        o.style.marginTop = (y*speed*-1)+'px';
+      });
+      ticking = false;
+    });
+  }, {passive:true});
+}
+
+/* ===================================================================
+   CUSTOM CURSOR (desktop / fine-pointer only)
+   =================================================================== */
+function wireCursor(){
+  if(IS_COARSE_POINTER){
+    document.body.classList.add('no-custom-cursor');
+    return;
+  }
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  const glow = document.getElementById('cursor-glow');
+  let mouseX = window.innerWidth/2, mouseY = window.innerHeight/2;
+  let ringX = mouseX, ringY = mouseY, glowX = mouseX, glowY = mouseY;
+
+  window.addEventListener('mousemove', (e)=>{
+    mouseX = e.clientX; mouseY = e.clientY;
+    dot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%,-50%)`;
+  }, {passive:true});
+
+  function loop(){
+    ringX += (mouseX - ringX) * 0.18;
+    ringY += (mouseY - ringY) * 0.18;
+    glowX += (mouseX - glowX) * 0.09;
+    glowY += (mouseY - glowY) * 0.09;
+    ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%,-50%)`;
+    glow.style.transform = `translate(${glowX}px, ${glowY}px) translate(-50%,-50%)`;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  const hoverSelector = 'button, a, .kpi-card, .chart-card, .chip, input, select, [role="button"]';
+  document.addEventListener('mouseover', (e)=>{
+    if(e.target.closest(hoverSelector)) ring.classList.add('hovering');
+  });
+  document.addEventListener('mouseout', (e)=>{
+    if(e.target.closest(hoverSelector)) ring.classList.remove('hovering');
+  });
+  document.addEventListener('mousedown', ()=>{ dot.style.opacity='.55'; });
+  document.addEventListener('mouseup', ()=>{ dot.style.opacity='1'; });
+}
+
+/* ===================================================================
+   CURSOR-FOLLOWING CARD LIGHTING (event delegation, works for
+   dynamically-rendered kpi-card / chart-card elements)
+   =================================================================== */
+function wireCardLighting(){
+  if(IS_COARSE_POINTER) return;
+  document.addEventListener('mousemove', (e)=>{
+    const card = e.target.closest('.kpi-card, .chart-card');
+    if(!card) return;
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    card.style.setProperty('--mouse-x', x+'%');
+    card.style.setProperty('--mouse-y', y+'%');
+  }, {passive:true});
+}
+
+/* ===================================================================
+   INIT
+   =================================================================== */
+function init(){
+  CHART_SPECS = buildChartSpecs();
+  renderTabNav();
+  renderPanels();
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal-overlay').addEventListener('click', (e)=>{ if(e.target.id==='modal-overlay') closeModal(); });
+  showTab();
+  countUpKPIs();
+  spawnParticles();
+  wireScrollParallax();
+  wireCursor();
+  wireCardLighting();
+}
+document.addEventListener('DOMContentLoaded', init);
+
+/* ============ IFRAME THEME SYNCHRONIZATION ============ */
+(function(){
+  function setTheme(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    STATE.theme = theme;
+    try{ if(typeof redrawAllRenderedCharts === 'function') redrawAllRenderedCharts(); }catch(err){}
+  }
+
+  // Apply saved/parent theme immediately (covers direct access to this file too)
+  setTheme(localStorage.getItem('theme') || 'light');
+
+  // Listen for theme changes pushed from the parent landing page
+  window.addEventListener('message', function(e){
+    if(e.data && e.data.type === 'theme-change'){
+      setTheme(e.data.theme);
+    }
+  });
+
+  // Defensive: if loaded inside an iframe, ask the parent for the current theme
+  if(window.parent && window.parent !== window){
+    try{ window.parent.postMessage({type:'request-theme'}, '*'); }catch(err){}
+  }
+})();
+
+</script>
+</body>
+</html>
